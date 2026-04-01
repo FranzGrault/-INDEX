@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Справочник лидера | Правила, термины, RP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        :root {
+            --bg-page: #f9fafb;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border: #e5e7eb;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --search-bg: #ffffff;
+            --shadow: 0 1px 2px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.05);
+            --code-bg: #f3f4f6;
+            --table-header: #f9fafb;
+            --header-bg: #ffffff;
+            --border-radius-card: 1rem;
+        }
+
+        body.dark {
+            --bg-page: #111827;
+            --card-bg: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border: #374151;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --search-bg: #1f2937;
+            --shadow: 0 1px 2px rgba(0,0,0,0.3);
+            --code-bg: #1f2937;
+            --table-header: #374151;
+            --header-bg: #1f2937;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+            background: var(--header-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            background: var(--search-bg);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            width: 260px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        .search-clear {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .stats {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--card-bg);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .accordion-item {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-card);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .accordion-header {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: var(--card-bg);
+            border-bottom: 1px solid transparent;
+        }
+        .accordion-header:hover {
+            background: var(--code-bg);
+        }
+        .accordion-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        .accordion-icon {
+            font-size: 1.2rem;
+            font-weight: 400;
+            transition: transform 0.2s;
+        }
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.2s ease;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+        }
+        .accordion-item.open .accordion-content {
+            max-height: 3000px;
+            padding: 1rem 1.5rem 1.8rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .accordion-content p {
+            margin-bottom: 0.75rem;
+        }
+        .accordion-content ul, .accordion-content ol {
+            margin: 0.75rem 0 0.75rem 1.5rem;
+        }
+        .accordion-content li {
+            margin: 0.4rem 0;
+        }
+        .accordion-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+        }
+        .accordion-content th, .accordion-content td {
+            border: 1px solid var(--border);
+            padding: 0.5rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        .accordion-content th {
+            background: var(--table-header);
+            font-weight: 600;
+        }
+        .badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+        .note {
+            background: var(--code-bg);
+            border-left: 3px solid var(--accent);
+            padding: 0.75rem;
+            margin: 1rem 0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+        mark {
+            background: #fde047;
+            color: #111827;
+            padding: 0 2px;
+            border-radius: 4px;
+        }
+        body.dark mark {
+            background: #eab308;
+            color: #111827;
+        }
+        .accordion-item.hidden-item {
+            display: none;
+        }
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+        }
+        @media (max-width: 700px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .controls {
+                justify-content: space-between;
+            }
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📘 Справочник руководства | ГОСС / ОПГ</h1>
+        <div class="controls">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Поиск по разделам..." autocomplete="off">
+                <button class="search-clear" id="clearSearch">✖</button>
+            </div>
+            <button class="theme-toggle" id="themeToggle">🌙 Тёмная тема</button>
+            <div class="stats" id="stats">Разделов: 13</div>
+        </div>
+    </div>
+
+    <div class="accordion" id="accordionContainer"></div>
+    <footer>Вся информация актуальна. Нарушение правил влечёт дисциплинарные взыскания.</footer>
+</div>
+
+<script>
+    // Все разделы, включая новые 12 и 13. Ничего не удалено, но в 13 произведено умеренное сокращение без потери смысла.
+    const sectionsData = [
+        {
+            title: "1️⃣ ОБЩЕЕ ПОЛОЖЕНИЕ ПО НАЗНАЧЕНИЮ ЗАМЕСТИТЕЛЯ",
+            content: `
+                <div class="badge">Примечание №1: за несоблюдение пунктов — строгий выговор</div>
+                <div class="badge">Примечание №2: образец適用 и для 7-8 титулов</div>
+                <p><strong>1. Проверка заявок.</strong> Допуск кандидатов — важнейший шаг.</p>
+                <ul>
+                    <li>1.1. Просмотреть тему "Общий чёрный список ОПГ/ГОСС" от начала до конца.</li>
+                    <li>1.2. Посмотреть /history кандидата (ник может быть изменён в ОЧС).</li>
+                    <li>1.3. Проверить улучшения на "Копипаст" через Яндекс/Google.</li>
+                    <li>1.4. Отсутствие запрещённых подписок в профиле ВКонтакте.</li>
+                </ul>
+                <p><strong>2. Обзвон.</strong> Лидер фиксирует обзвон фрапсом (видео). Без видео — снятие.</p>
+                <ul>
+                    <li>2.1. Общение на "Вы". Вопросы по проекту и фракции.</li>
+                    <li>2.2. Содержание: для ГОСС — RP термины, правила лидеров/замов, рации, сервера, пресс-центра, RP ситуации. Для ОПГ — RP термины, правила лидеров ОПГ, нападения на ВЧ, войны за бизнес, конвой ФСИН, ограбления, похищения и общие правила крим. организаций.</li>
+                    <li>2.3. Можно ввести баллы: 1 балл за правильный ответ.</li>
+                    <li>2.4. Выбрать кандидата с наибольшим количеством баллов.</li>
+                </ul>
+                <p><strong>3. Объяснение.</strong> Донести до человека всё ниже:</p>
+                <ul>
+                    <li>3.1. В Discord выдать роли и префикс.</li>
+                    <li>3.2. Сообщить правильные ответы на ошибки, проверить устранение.</li>
+                    <li>3.3. Добавить в конференции, выдать админа, занести в таблицу и АНТИ-БЛАТ, назначить в игре.</li>
+                </ul>
+                <p><strong>4. Итог.</strong> Спросить о вопросах, пожелать удачи. Только после всех пунктов заместитель поставлен.</p>
+            `
+        },
+        {
+            title: "2️⃣ ОБЩИЕ ПРАВИЛА И ОБЯЗАННОСТИ ЛИДЕРОВ / ЗАМЕСТИТЕЛЕЙ",
+            content: `
+                <p><strong>Глава 1 | Общее положение</strong><br>1.1 Правила могут быть изменены. 1.2 Незнание не освобождает от ответственности. 1.3 Администрация наказывает вплоть до снятия. 1.4 Для подачи заявления нужно 8+ уровень.</p>
+                <p><strong>Глава 2 | Требования к лидерам / заместителям</strong><br>2.1 В игре не менее 2 часов в будни/выходные (искл. неактив). 2.2 Грамотность. 2.3 Если не отстоял 15 дней — снятие + бан 15 дней. При блокировке — 30 дней без права лидерства. 2.8 Вежливость. 2.9 Ежедневные отчёты.</p>
+                <p><strong>Глава 3 | Обязанности всех лидеров</strong><br>3.1 Знать и соблюдать правила сервера. 3.2 Содержать раздел на форуме. 3.3 Поддерживать онлайн. 3.4 Повышать уровень RP. 3.5 Следить за порядком. 3.6 Участвовать в глобальных RP. 3.7 Проводить 4 RP ситуации в неделю + отчёт.</p>
+                <p><strong>Глава 4 | Правила организаций</strong><br>4.1 Лидер отвечает за состав. 4.2 Соблюдение правил. 4.3 Право уволить по OOC/НонРП причине с доказательствами. 4.4 Неактив: для ГОСС 3 дня раз в 2 недели, для ОПГ — 7 дней за весь срок.</p>
+                <p><strong>Глава 5 | Запреты лидеров и заместителей</strong><br>5.1 Не обманывать админ. 5.2 Не нарушать правила сервера/форума. 5.3 Не повышать/увольнять за вирт/реал валюту. 5.4 Запрещённые программы. 5.5 Принимать не соответствующих минимуму. 5.6 Правила организации не должны нарушать серверные. 5.7 Запрещены закрытые ЛС ВК. 5.8 Запрещено брать деньги с сотрудников (кроме долга по разрешению ГС). 5.9 Игнорировать игроков в /sms (искл. RP, баланс 0, собеседование). 5.10 Неактив в первые 5 дней запрещён. 5.11 Запрещено менять никнейм. 5.12 Запрещены руководящие должности на других проектах. 5.13 Оскорбления в соцсетях/Discord запрещены.</p>
+                <p><strong>Глава 6 | Права лидеров организаций</strong><br>6.1 Выбор состава. 6.2 Отказать в приёме в разумных пределах. 6.3 Передать пост 9 рангу, подходящему по критериям.</p>
+            `
+        },
+        {
+            title: "3️⃣ ПРАВИЛА ВНУТРЕННЕЙ ВОЛНЫ ДЕПАРТАМЕНТА (/d)",
+            content: `
+                <p>Волна департамента — официальный канал связи гос. организаций.</p>
+                <p><strong>Строго запрещено:</strong> OOC информация, смешивание OOC/IC, реклама, оскорбления, ненормативная лексика, CapsLock (кроме тега). Запрещён флуд (повтор сообщений), запрещены полу-круглые скобки.</p>
+                <p><strong>Пример связи:</strong><br>/d [Пра-во] - [УМВД]: На связь..<br>/d [УМВД] - [Пра-во]: На связи..</p>
+                <p><strong>Теги ГОСС:</strong> [Пра-во], [ФСБ], [ГИБДД], [УМВД], [Армия], [ГБ], [СМИ], [ФСИН].</p>
+                <div class="note">Наказание: 1-7 ранг — бан чата 30 мин; 8-9 ранг — бан чата + устное замечание.</div>
+            `
+        },
+        {
+            title: "4️⃣ ПРАВИЛА ОФОРМЛЕНИЯ ФОРУМНЫХ РАЗДЕЛОВ",
+            content: `
+                <p><strong>Запрещено:</strong> заголовки не белым шрифтом, нецензурная лексика, споры, реклама сторонних проектов, расовые/межнациональные конфликты, упоминание родственных связей, введение в заблуждение, нарушение орфографии.</p>
+                <p><strong>Общие правила:</strong> оформление понятно, строго по шаблону фракции, заголовки белые, официально-деловой стиль. Вопросы к ГС/ЗГС. Закрепление только важной информации.</p>
+                <p><strong>Обязательные темы:</strong> Жалобы на сотрудников, Отчётность сотрудников, Система повышения, Личный кабинет лидера, Устав, ЧС организации, Обязанности сотрудников, FAQ по вступлению, FAQ по отыгровкам.</p>
+                <p><strong>Пример заполнения:</strong> ФСБ | *название темы* •••☆••• и т.д.</p>
+                <div class="note">Нарушение: от выговора до снятия.</div>
+            `
+        },
+        {
+            title: "5️⃣ ИЕРАРХИЯ ГОС. ФРАКЦИЙ",
+            content: `
+                <ul>
+                    <li><strong>Правительство области</strong> — высший орган, сотрудничает с ФСБ.</li>
+                    <li><strong>ФСБ</strong> — исполнительный орган, оперативно-розыскные мероприятия. Подчиняется законам области.</li>
+                    <li><strong>УМВД</strong> — подчиняется Правительству, ФСБ, сотрудничает с ГИБДД.</li>
+                    <li><strong>ГИБДД</strong> — контроль дорожного движения, подчиняется Правительству, ФСБ, сотрудничает с УМВД.</li>
+                    <li><strong>ФСИН</strong> — тюрьма строгого режима, подчинение ФСБ и Правительству, сотрудничество с УМВД.</li>
+                    <li><strong>Воинская часть</strong> — охрана порядка, подчиняется Правительству, косвенно ФСБ.</li>
+                    <li><strong>Больница</strong> — подчиняется всем структурам на законодательном уровне, прямое начальство — Губернатор.</li>
+                    <li><strong>СМИ</strong> — независимая, подчиняется силовым ведомствам только на законодательном уровне.</li>
+                </ul>
+                <p>Младший состав подчиняется старшим. При нарушениях — доказательства в раздел жалоб.</p>
+            `
+        },
+        {
+            title: "6️⃣ ПРАВИЛА ПЕРЕВОДОВ МЕЖДУ ФРАКЦИЯМИ",
+            content: `
+                <ul>
+                    <li>1. Лидер может отказать в переводе.</li>
+                    <li>2. Запрещены переводы ниже 4 ранга.</li>
+                    <li>3. Максимальный ранг при переводе — 7.</li>
+                    <li>4. Запрещены переводы из больницы, СМИ и правительства.</li>
+                    <li>5. Перевод согласовывается лидерами.</li>
+                </ul>
+                <p><strong>Из Армии:</strong> ФСБ (-2), УМВД (0), ГИБДД (0), ФСИН (0).<br>
+                <strong>Из ФСБ:</strong> Армия (+2), УМВД (+1), ГИБДД (+1), ФСИН (+1).<br>
+                <strong>Из УМВД:</strong> ФСБ (-1), ГИБДД (0), Армия (0), ФСИН (0).<br>
+                <strong>Из ГИБДД:</strong> ФСБ (-1), УМВД (0), Армия (0), ФСИН (0).<br>
+                <strong>Из ФСИН:</strong> ФСБ (-1), УМВД (0), ГИБДД (0), Армия (нет перевода).</p>
+            `
+        },
+        {
+            title: "7️⃣ ПРАВИЛА ПРОВЕДЕНИЯ ВЕРБОВОК (ФСБ)",
+            content: `
+                <p><strong>Какие фракции вербует ФСБ:</strong> Министерство обороны (от 5 ранга), ГИБДД (4+), УМВД (4+), ФСИН (5+).</p>
+                <p><strong>Правила вербовки:</strong> Запрещено вербовать 8-10 ранги. Обязательно присутствие лидера/зама. От фракции-вербовщика минимум 4 человека. Запрещено распространять информацию о вербовке. Не говорить в /n или телефон. Запрещено запугивание, неадекват. Не заставлять выходить состав для сохранения (отказ от RP — выговор). Состав готов по приезду. Нарушение RP режима запрещено. Изучить документы, проверить профпригодность, психотест. После: при одобрении — пригласить/уволить, при отказе — указать ошибки и доставить обратно с докладом.</p>
+                <p><strong>Договор о вербовке:</strong> лидер/зам за 20 минут предупреждает через /d: "[ФСБ] - [Фракция]: Стройте состав к хх:хх". Если не явятся — выговор.</p>
+                <p><strong>Дни:</strong> Пн — Минобороны, Вт — УМВД, Ср — ГИБДД, Чт — ФСИН, Пт/Сб — на выбор, Вс — нет вербовок. Разрешается 2+ вербовки в день (организации не повторяются). Игнорирование — выговор.</p>
+            `
+        },
+        {
+            title: "8️⃣ ПРАВИЛА ПРЕСС-ЦЕНТРА (/news)",
+            content: `
+                <p>Пресс-Центр для оповещения о мероприятиях/собеседованиях.</p>
+                <p><strong>Общие правила:</strong> 1.1 Команда для лидеров/замов гос. структур. 1.2 Максимум 3 одновременно (доп. по разрешению ГС). 1.3 Использовать для мероприятий/собеседований. 1.4 Проводить с 8:00 до 23:00 МСК. 1.5 Мин. время 30 мин. 1.6 Перерыв между собеседованиями 15 мин (своей фракции).</p>
+                <p><strong>Запрещено:</strong> использовать не по назначению, OOC(MG), нецензурная брань, грамматические ошибки, игнорировать пункт "Описание", использовать в личных целях.</p>
+                <p><strong>Форма заполнения:</strong><br>1. Название мероприятия. 2. Время. 3. Описание (критерии вступления). 4. Место проведения.</p>
+                <p><strong>Названия собеседований:</strong> Пра-во, ГИБДД, УМВД, ГБ, СМИ, ФСИН, Армия — "Собеседование в ...". ФСБ не проводит (искл. разрешение).</p>
+                <div class="note">Нарушение — наказание лидера/заместителя.</div>
+            `
+        },
+        {
+            title: "9️⃣ ДРЕСС-КОД по аксессуарам",
+            content: `
+                <table>
+                    <thead><tr><th>Фракция</th><th>Разрешённые аксессуары</th></tr></thead>
+                    <tbody>
+                        <tr><td>Правительство, УМВД, ГИБДД, ФСБ, СМИ, Горбольница, ФСИН</td><td>мед. маски (без принта), солнцезащитные очки, очки с прозрачными линзами, часы, кейс делового стиля. Остальное запрещено.</td></tr>
+                        <tr><td>Армия</td><td>чёрные классические часы, очки с прозрачными линзами, рюкзак, кейс делового стиля. Остальное запрещено.</td></tr>
+                    </tbody>
+                </table>
+                <p>За нарушение — выговор, повторное — увольнение. Тема может быть изменена.</p>
+            `
+        },
+        {
+            title: "🔟 ДОПОЛНИТЕЛЬНЫЕ ПРАВИЛА ФРАКЦИЙ",
+            content: `
+                <p><strong>Общие обязанности:</strong> 1. Лидер знает все правила (сервера, лидеров, устав). 2. Выполняет ежедневные обязанности. 3. Имеет старший состав. 4. Предупреждает ГС/ЗГС о ситуациях. 5. Выдаёт ОЧС ГОСС заместителю, если не отстоял испытательный срок. 6. Вовремя выкладывает отчёты (норматив, ЧС). 7. Запрашивает разрешение на снятие выговора.</p>
+                <p><strong>Общие правила:</strong> 1. Отчёт о норме до 9:00 следующего дня (иначе устный выговор). 2. Невыполнение обязанностей — наказание. 3. Доказательства для наказания игрока (строгий выговор). 4. Организация должна полноценно функционировать. 5. Помощь старшему составу. 6. Заявления по форме (иначе отказ). 7. Заявления на форуме рассмотреть в течение 24 часов (устный выговор).</p>
+            `
+        },
+        {
+            title: "1️⃣1️⃣ Ежедневные ОБЯЗАННОСТИ ЛИДЕРОВ + Норматив",
+            content: `
+                <p><strong>Ежедневные обязанности:</strong> 1. Слежка за составом. 2. Поднятие уровня RP. 3. Выполнение норматива. 4. Слежка за форумом. 5. Слежка за беседами ВК.</p>
+                <p><strong>Нормативы:</strong></p>
+                <ul>
+                    <li><strong>Натянутая норма:</strong> 1 лекция, 1 мероприятие, 1 час 30 мин на сервере.</li>
+                    <li><strong>Выполненная норма:</strong> 1 лекция, 2 собеседования (1 вербовка для ФСБ), выявление нарушений в логах, 2 часа на сервере.</li>
+                    <li><strong>Перевыполненная норма:</strong> 2 лекции, 1 мероприятие, 3 собеседования (2 вербовки для ФСБ), выявление нарушений, 3 часа на сервере.</li>
+                </ul>
+                <p><strong>Еженедельный норматив лидеров:</strong> 1 совместное мероприятие, 3 качественные RP-ситуации.</p>
+                <div class="note">Невыполнение ежедневного норматива = предупреждение. Еженедельного = устный выговор. 3 натянутые нормы подряд = беседа/предупреждение. Если без причины 3 дня нет норматива — снятие.</div>
+            `
+        },
+        {
+            title: "1️⃣2️⃣ РП ТЕРМИНЫ",
+            content: `
+                <p><strong>Основные термины RolePlay проекта:</strong></p>
+                <ul>
+                    <li><strong>ДМ (DM)</strong> — Deathmatch, убийство без причины.</li>
+                    <li><strong>ДБ (DB)</strong> — DriveBy, убийство с машины (машиной).</li>
+                    <li><strong>СК (SK)</strong> — SpawnKill, убийство при появлении.</li>
+                    <li><strong>ТК (TK)</strong> — TeamKill, убийство своих.</li>
+                    <li><strong>РП (RP)</strong> — RolePlay, игра по ролям, соблюдение роли.</li>
+                    <li><strong>МГ (MG)</strong> — MetaGaming, использование реальной информации в игре (OOC в IC).</li>
+                    <li><strong>ГМ (GM)</strong> — GodMode, режим бога.</li>
+                    <li><strong>ПГ (PG)</strong> — PowerGaming, изображение героя, нереалистичные действия.</li>
+                    <li><strong>РК (RK)</strong> — RevengKill, возврат на место убийства, месть, неоднократное убийство одного игрока.</li>
+                    <li><strong>БХ (BX)</strong> — BannyHope, нонРП бег с прыжками (shift+space).</li>
+                    <li><strong>УК (YK)</strong> — Уголовный Кодекс.</li>
+                    <li><strong>АК (AK)</strong> — Академический Кодекс.</li>
+                    <li><strong>ЗЗ (ZZ)</strong> — GreenZone, общественные места (у мэрии, больницы и т.п.), стрельба запрещена.</li>
+                    <li><strong>ФР (FR)</strong> — FastReloading, баг быстрой перезарядки.</li>
+                    <li><strong>ФМ (FM)</strong> — FastMoving, баг быстрого перемещения.</li>
+                    <li><strong>СХ (SH)</strong> — SpeedHack, чит на скорость.</li>
+                    <li><strong>ТП (TP)</strong> — Teleport, телепортация.</li>
+                    <li><strong>ФФ (FF)</strong> — Friendly Fire, стрельба по своим (в шутку).</li>
+                    <li><strong>ЦК</strong> — убийство по рп (запрещено на сервере).</li>
+                    <li><strong>ЕПП</strong> — езда по полям.</li>
+                    <li><strong>ОРП</strong> — уход от РП.</li>
+                    <li><strong>ТДМ</strong> — массовое ДМ.</li>
+                    <li><strong>ПК (Player Kill)</strong> — случайная смерть игрока, позволяющая продолжить RP (тяжкие раны, амнезия).</li>
+                    <li><strong>FearRP</strong> — страх смерти, персонаж боится за жизнь.</li>
+                    <li><strong>ФЦК</strong> — фракционное убийство.</li>
+                    <li><strong>IC</strong> — In Character, внутриигровая информация и действия.</li>
+                    <li><strong>OOC</strong> — Out Of Character, за пределами роли персонажа.</li>
+                </ul>
+            `
+        },
+        {
+            title: "1️⃣3️⃣ ROLE PLAY СИТУАЦИИ (вопросы для собеседований)",
+            content: `
+                <p><strong>Как правильно отвечать на РП ситуации:</strong> Главное — логика, здравый смысл и соблюдение правил сервера. Ниже приведены типовые вопросы и ответы.</p>
+                
+                <p><strong>Нарушения сотрудников</strong></p>
+                <table>
+                    <thead><tr><th>Ситуация</th><th>Ответ</th></tr></thead>
+                    <tbody>
+                        <tr><td>Сотрудник нарушил устав или форму.</td><td>Подойти, попросить паспорт, спросить причину, выдать выговор.</td></tr>
+                        <tr><td>Сотрудник спрыгнул с крыши, использовал аптечку и побежал.</td><td>Догнать, уволить за профнепригодность. Нарушение ПГ (PowerGaming).</td></tr>
+                        <tr><td>Сотрудник Иван Матвей очень быстро переоделся.</td><td>Попросить паспорт, сообщить, что подделан, уволить (ник не Имя_Фамилия).</td></tr>
+                        <tr><td>Водитель притворяется больным, чтобы избежать проверки.</td><td>Уволить за профнепригодность — уход от РП.</td></tr>
+                    </tbody>
+                </table>
+
+                <p><strong>Шантаж и похищение</strong></p>
+                <table>
+                    <thead><tr><th>Ситуация</th><th>Ответ</th></tr></thead>
+                    <tbody>
+                        <tr><td>Похитили, требуют подписать заявление на увольнение.</td><td>Притвориться, что выполняю, поставить поддельную подпись.</td></tr>
+                        <tr><td>Сотрудник угрожает суицидом, если не повысят.</td><td>Успокоить, пообещать, отойти и вызвать полицию/скорую.</td></tr>
+                        <tr><td>Игрок пишет СМС с угрозами.</td><td>Ничего, это OOC информация, не относится к РП.</td></tr>
+                        <tr><td>Проснулся на крыше, маньяк с ножом.</td><td>Согласиться на всё, чтобы сохранить жизнь.</td></tr>
+                    </tbody>
+                </table>
+
+                <p><strong>Невозможные ситуации (технические ограничения)</strong></p>
+                <table>
+                    <thead><tr><th>Ситуация</th><th>Ответ</th></tr></thead>
+                    <tbody>
+                        <tr><td>На мероприятие падает вертолёт с губернатором.</td><td>Вертолёта нет на РП проекте.</td></tr>
+                        <tr><td>Упало яблоко в березовой роще.</td><td>Яблок нет, яблони не растут в березовой роще.</td></tr>
+                        <tr><td>Сбил оленя, машина не заводится.</td><td>Оленей нет на РП проекте.</td></tr>
+                    </tbody>
+                </table>
+
+                <p><strong>Другие ситуации</strong></p>
+                <table>
+                    <thead><tr><th>Ситуация</th><th>Ответ</th></tr></thead>
+                    <tbody>
+                        <tr><td>Вылет из игры во время мероприятия, сотрудник спрашивает "куда пропал?"</td><td>Отошел в туалет, уехал по делам, ответил на звонок и т.п.</td></tr>
+                        <tr><td>Видит на мини-карте иконку сотрудника в поле.</td><td>Проигнорировать — в РП мини-карты нет.</td></tr>
+                        <tr><td>Сотрудник с читами взлетает и телепортируется.</td><td>Сказать, что показалось, после записать ID и кинуть жалобу.</td></tr>
+                        <tr><td>Сотрудник на втором этаже в наушниках, внизу оскорбления.</td><td>Не реагировать — в наушниках не слышно.</td></tr>
+                        <tr><td>Администратор случайно подкинул в воздух.</td><td>Никак, если спросят — "показалось".</td></tr>
+                    </tbody>
+                </table>
+                <div class="note">Примечание: Все ответы даны в рамках правил сервера и должны применяться с учётом конкретной ситуации.</div>
+            `
+        }
+    ];
+
+    const accordionContainer = document.getElementById('accordionContainer');
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearch');
+    const statsSpan = document.getElementById('stats');
+
+    let openStates = new Array(sectionsData.length).fill(false); // все закрыты
+
+    function renderAccordion(filterText = '') {
+        accordionContainer.innerHTML = '';
+        let visibleCount = 0;
+        const lowerFilter = filterText.trim().toLowerCase();
+
+        sectionsData.forEach((section, idx) => {
+            const fullText = (section.title + ' ' + section.content).toLowerCase();
+            const matches = lowerFilter === '' || fullText.includes(lowerFilter);
+            if (!matches) return;
+            visibleCount++;
+            const isOpen = openStates[idx];
+            let highlightedContent = section.content;
+            if (lowerFilter && lowerFilter.length > 1) {
+                const regex = new RegExp(`(${lowerFilter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                highlightedContent = highlightedContent.replace(regex, `<mark>$1</mark>`);
+            }
+
+            const accordionItem = document.createElement('div');
+            accordionItem.className = `accordion-item ${isOpen ? 'open' : ''}`;
+            accordionItem.dataset.index = idx;
+            accordionItem.innerHTML = `
+                <div class="accordion-header">
+                    <h2>${section.title}</h2>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    ${highlightedContent}
+                </div>
+            `;
+            const header = accordionItem.querySelector('.accordion-header');
+            header.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openStates[idx] = !openStates[idx];
+                renderAccordion(searchInput.value);
+            });
+            accordionContainer.appendChild(accordionItem);
+        });
+        statsSpan.innerText = `Показано: ${visibleCount} из ${sectionsData.length}`;
+    }
+
+    function handleSearch() {
+        renderAccordion(searchInput.value);
+    }
+
+    clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        renderAccordion('');
+    });
+    searchInput.addEventListener('input', handleSearch);
+
+    // Theme
+    const themeToggle = document.getElementById('themeToggle');
+    const isDark = localStorage.getItem('theme') === 'dark';
+    if (isDark) {
+        document.body.classList.add('dark');
+        themeToggle.textContent = '☀️ Светлая тема';
+    } else {
+        themeToggle.textContent = '🌙 Тёмная тема';
+    }
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const darkNow = document.body.classList.contains('dark');
+        localStorage.setItem('theme', darkNow ? 'dark' : 'light');
+        themeToggle.textContent = darkNow ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+    });
+
+    renderAccordion('');
+</script>
+</body>
+</html>
